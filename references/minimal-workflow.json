@@ -1,0 +1,30 @@
+{
+  "name": "OpenClaw Agent 调用 - 最小工作流",
+  "nodes": [
+    {
+      "parameters": {"httpMethod":"POST","path":"openclaw-agent","responseMode":"lastNode","options":{}},
+      "id":"webhook","name":"Webhook 触发","type":"n8n-nodes-base.webhook","typeVersion":2,
+      "position":[250,300]
+    },
+    {
+      "parameters":{
+        "method":"POST","url":"http://127.0.0.1:18800/agent",
+        "sendBody":true,"specifyBody":"json",
+        "jsonBody":"={\"agent\":\"{{ $json.body.agent || 'main' }}\",\"message\":\"{{ $json.body.message }}\"}",
+        "options":{"timeout":300000}
+      },
+      "id":"http-call","name":"调 OpenClaw Agent","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,
+      "position":[500,300]
+    },
+    {
+      "parameters":{"jsCode":"const d=$input.first().json;\nreturn[{json:{agent:d.agent,reply:d.reply,model:d.model,provider:d.provider,status:d.status}}];"},
+      "id":"parse","name":"解析结果","type":"n8n-nodes-base.code","typeVersion":2,
+      "position":[750,300]
+    }
+  ],
+  "connections":{
+    "Webhook 触发":{"main":[[{"node":"调 OpenClaw Agent","type":"main","index":0}]]},
+    "调 OpenClaw Agent":{"main":[[{"node":"解析结果","type":"main","index":0}]]}
+  },
+  "settings":{"executionOrder":"v1"}
+}
